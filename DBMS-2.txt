@@ -1,0 +1,206 @@
+﻿Assignment Number - 2
+
+
+AIM: Views and Indexing – Optimizing a Student Course Management System for Faster
+Query Performance.
+
+
+
+
+-- Create Database
+CREATE DATABASE StudentCourseDB;
+
+
+-- Use Database
+USE StudentCourseDB;
+
+
+---------------------------------------------------
+-- Create Student Table
+---------------------------------------------------
+
+
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Email VARCHAR(50),
+    Age INT,
+    Address VARCHAR(100)
+);
+
+
+---------------------------------------------------
+-- Create Course Table
+---------------------------------------------------
+
+
+CREATE TABLE Course (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(50),
+    Credits INT
+);
+
+
+---------------------------------------------------
+-- Create Enrollment Table
+---------------------------------------------------
+
+
+CREATE TABLE Enrollment (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT,
+    CourseID INT,
+    EnrollmentDate DATE,
+    
+    FOREIGN KEY (StudentID)
+    REFERENCES Student(StudentID),
+    
+    FOREIGN KEY (CourseID)
+    REFERENCES Course(CourseID)
+);
+
+
+---------------------------------------------------
+-- Insert Data into Student
+---------------------------------------------------
+
+
+INSERT INTO Student VALUES
+(1, 'Aishwarya', 'aish@gmail.com', 20, 'Pune'),
+(2, 'Rahul', 'rahul@gmail.com', 21, 'Mumbai'),
+(3, 'Sneha', 'sneha@gmail.com', 19, 'Nashik');
+
+
+---------------------------------------------------
+-- Insert Data into Course
+---------------------------------------------------
+
+
+INSERT INTO Course VALUES
+(101, 'DBMS', 4),
+(102, 'Python', 3),
+(103, 'Java', 4);
+
+
+---------------------------------------------------
+-- Insert Data into Enrollment
+---------------------------------------------------
+
+
+INSERT INTO Enrollment VALUES
+(1, 1, 101, '2026-05-10'),
+(2, 1, 102, '2026-05-10'),
+(3, 2, 101, '2026-05-10'),
+(4, 3, 103, '2026-05-10');
+
+
+---------------------------------------------------
+-- Create View
+---------------------------------------------------
+
+
+CREATE VIEW StudentCourseView AS
+SELECT 
+    Student.StudentID,
+    Student.Name,
+    Course.CourseName,
+    Enrollment.EnrollmentDate
+FROM Student
+JOIN Enrollment
+ON Student.StudentID = Enrollment.StudentID
+JOIN Course
+ON Course.CourseID = Enrollment.CourseID;
+
+
+---------------------------------------------------
+-- Display View
+---------------------------------------------------
+
+
+SELECT * FROM StudentCourseView;
+
+
+---------------------------------------------------
+-- Update Record Using View
+---------------------------------------------------
+
+
+UPDATE StudentCourseView
+SET Name = 'Aishwarya Gadekar'
+WHERE StudentID = 1;
+
+
+---------------------------------------------------
+-- Check Updated View
+---------------------------------------------------
+
+
+SELECT * FROM StudentCourseView;
+
+
+---------------------------------------------------
+-- Delete Record Using View
+---------------------------------------------------
+
+
+DELETE FROM StudentCourseView
+WHERE StudentID = 3;
+
+
+---------------------------------------------------
+-- Check View After Delete
+---------------------------------------------------
+
+
+SELECT * FROM StudentCourseView;
+
+
+---------------------------------------------------
+-- Create Indexes
+---------------------------------------------------
+
+
+CREATE INDEX idx_student_name
+ON Student(Name);
+
+
+CREATE INDEX idx_course_name
+ON Course(CourseName);
+
+
+---------------------------------------------------
+-- Query 1:
+-- Get all courses of a student
+---------------------------------------------------
+
+
+SELECT Student.Name, Course.CourseName
+FROM Student
+JOIN Enrollment
+ON Student.StudentID = Enrollment.StudentID
+JOIN Course
+ON Course.CourseID = Enrollment.CourseID
+WHERE Student.Name = 'Aishwarya Gadekar';
+
+
+---------------------------------------------------
+-- Query 2:
+-- Get courses with more than 1 student
+---------------------------------------------------
+
+
+SELECT Course.CourseName, COUNT(*) AS TotalStudents
+FROM Enrollment
+JOIN Course
+ON Enrollment.CourseID = Course.CourseID
+GROUP BY Course.CourseName
+HAVING COUNT(*) > 1;
+
+
+---------------------------------------------------
+-- Show Indexes
+---------------------------------------------------
+
+
+SHOW INDEX FROM Student;
+SHOW INDEX FROM Course;

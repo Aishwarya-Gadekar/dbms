@@ -1,0 +1,251 @@
+﻿Assignment Number - 7
+
+
+Title: NoSQL Database Introduction – Implementation of MongoDB CRUD Operations,
+Aggregation, and Indexing.
+
+
+
+
+// --------------------------------------------------
+// Create and Use Database
+// --------------------------------------------------
+
+
+use SalesDB
+
+
+// --------------------------------------------------
+// Create Collection
+// --------------------------------------------------
+
+
+db.createCollection("Users")
+
+
+// --------------------------------------------------
+// Insert Documents (CREATE)
+// --------------------------------------------------
+
+
+db.Users.insertMany([
+    
+    {
+        user_id: 1,
+        name: "Amit",
+        age: 25,
+        city: "Pune",
+        sales: 25000
+    },
+
+
+    {
+        user_id: 2,
+        name: "Neha",
+        age: 30,
+        city: "Mumbai",
+        sales: 32000
+    },
+
+
+    {
+        user_id: 3,
+        name: "Rahul",
+        age: 28,
+        city: "Delhi",
+        sales: 18000
+    },
+
+
+    {
+        user_id: 4,
+        name: "Sneha",
+        age: 35,
+        city: "Pune",
+        sales: 40000
+    },
+
+
+    {
+        user_id: 5,
+        name: "Karan",
+        age: 22,
+        city: "Ahmedabad",
+        sales: 15000
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// READ Operations
+// --------------------------------------------------
+
+
+// Display All Documents
+
+
+db.Users.find()
+
+
+// Find Users from Pune
+
+
+db.Users.find({ city: "Pune" })
+
+
+// Find Users with Sales Greater than 20000
+
+
+db.Users.find({ sales: { $gt: 20000 } })
+
+
+// --------------------------------------------------
+// UPDATE Operation
+// --------------------------------------------------
+
+
+db.Users.updateOne(
+
+
+    { user_id: 3 },
+
+
+    {
+        $set: {
+            sales: 20000
+        }
+    }
+
+
+)
+
+
+// --------------------------------------------------
+// DELETE Operation
+// --------------------------------------------------
+
+
+db.Users.deleteOne({ user_id: 5 })
+
+
+// --------------------------------------------------
+// Display Updated Collection
+// --------------------------------------------------
+
+
+db.Users.find()
+
+
+// --------------------------------------------------
+// Aggregation 1
+// Calculate Total Sales
+// --------------------------------------------------
+
+
+db.Users.aggregate([
+
+
+    {
+        $group: {
+            _id: null,
+            totalSales: {
+                $sum: "$sales"
+            }
+        }
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// Aggregation 2
+// Calculate Average Age
+// --------------------------------------------------
+
+
+db.Users.aggregate([
+
+
+    {
+        $group: {
+            _id: null,
+            averageAge: {
+                $avg: "$age"
+            }
+        }
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// Aggregation 3
+// City-wise Sales
+// --------------------------------------------------
+
+
+db.Users.aggregate([
+
+
+    {
+        $group: {
+            _id: "$city",
+            totalSales: {
+                $sum: "$sales"
+            }
+        }
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// Aggregation 4
+// Maximum Sales
+// --------------------------------------------------
+
+
+db.Users.aggregate([
+
+
+    {
+        $group: {
+            _id: null,
+            maxSales: {
+                $max: "$sales"
+            }
+        }
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// Create Index
+// --------------------------------------------------
+
+
+db.Users.createIndex({ city: 1 })
+
+
+// --------------------------------------------------
+// Check Query Performance
+// --------------------------------------------------
+
+
+db.Users.find({ city: "Pune" })
+.explain("executionStats")
+
+
+// --------------------------------------------------
+// Display Indexes
+// --------------------------------------------------
+
+
+db.Users.getIndexes()

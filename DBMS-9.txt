@@ -1,0 +1,147 @@
+﻿Assignment Number - 9
+
+
+Title: MySQL Database Backup and Recovery
+
+
+
+
+---------------------------------------------------
+-- Step 1 : Create Database
+---------------------------------------------------
+
+
+CREATE DATABASE CompanyDB;
+
+
+---------------------------------------------------
+-- Step 2 : Use Database
+---------------------------------------------------
+
+
+USE CompanyDB;
+
+
+---------------------------------------------------
+-- Step 3 : Create Employees Table
+---------------------------------------------------
+
+
+CREATE TABLE Employees (
+
+
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(100),
+    department VARCHAR(50),
+    salary DECIMAL(10,2)
+
+
+);
+
+
+---------------------------------------------------
+-- Step 4 : Insert Sample Data
+---------------------------------------------------
+
+
+INSERT INTO Employees VALUES
+(1, 'Amit Sharma', 'IT', 50000);
+
+
+INSERT INTO Employees VALUES
+(2, 'Neha Patil', 'HR', 45000);
+
+
+INSERT INTO Employees VALUES
+(3, 'Rahul Mehta', 'Finance', 55000);
+
+
+INSERT INTO Employees VALUES
+(4, 'Sneha Kulkarni', 'IT', 60000);
+
+
+---------------------------------------------------
+-- Step 5 : Verify Data
+---------------------------------------------------
+
+
+SELECT * FROM Employees;
+
+
+---------------------------------------------------
+-- Step 6 : Show Databases
+---------------------------------------------------
+
+
+SHOW DATABASES;
+
+
+---------------------------------------------------
+-- Step 7 : Simulate Data Loss
+-- Drop Database
+---------------------------------------------------
+
+
+DROP DATABASE CompanyDB;
+
+
+---------------------------------------------------
+-- Step 8 : Verify Database Deletion
+---------------------------------------------------
+
+
+SHOW DATABASES;
+
+
+
+
+
+Backup Command (Run in Command Prompt / Terminal)
+mysqldump -u root -p CompanyDB > CompanyDB_backup.sql
+
+
+
+
+Restore Command (Run in Command Prompt / Terminal)
+mysql -u root -p CompanyDB < CompanyDB_backup.sql
+
+
+
+
+Verify Restored Database
+---------------------------------------------------
+-- Use Restored Database
+---------------------------------------------------
+
+
+USE CompanyDB;
+
+
+---------------------------------------------------
+-- Display Restored Data
+---------------------------------------------------
+
+
+SELECT * FROM Employees;
+
+
+---------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+You can perform this practical using:
+* MySQL Workbench
+* MySQL
+* Command Prompt
+* Terminal

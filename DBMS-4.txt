@@ -1,0 +1,183 @@
+﻿Assignment Number - 4
+
+
+AIM : Multi-Table Joins in a Customer Order Management System Using SQL INNER, LEFT,
+RIGHT, and FULL OUTER JOINS .
+
+
+-- Create Database
+CREATE DATABASE CustomerOrderDB;
+
+
+-- Use Database
+USE CustomerOrderDB;
+
+
+---------------------------------------------------
+-- Create Customers Table
+---------------------------------------------------
+
+
+CREATE TABLE Customers (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    email VARCHAR(100),
+    city VARCHAR(50)
+);
+
+
+---------------------------------------------------
+-- Create Orders Table
+---------------------------------------------------
+
+
+CREATE TABLE Orders (
+    order_id INT PRIMARY KEY,
+    order_date DATE,
+    amount DECIMAL(10,2),
+    customer_id INT
+);
+
+
+---------------------------------------------------
+-- Insert Data into Customers
+---------------------------------------------------
+
+
+INSERT INTO Customers VALUES
+(1, 'Amit Sharma', 'amit@gmail.com', 'Pune'),
+(2, 'Neha Patil', 'neha@gmail.com', 'Mumbai'),
+(3, 'Rahul Mehta', 'rahul@gmail.com', 'Delhi'),
+(4, 'Sneha Kulkarni', 'sneha@gmail.com', 'Pune'),
+(5, 'Karan Desai', 'karan@gmail.com', 'Ahmedabad');
+
+
+---------------------------------------------------
+-- Insert Data into Orders
+---------------------------------------------------
+
+
+INSERT INTO Orders VALUES
+(101, '2024-01-10', 2500.00, 1),
+(102, '2024-01-12', 1800.50, 2),
+(103, '2024-01-15', 3200.00, 1),
+(104, '2024-01-18', 1500.00, 6),
+(105, '2024-01-20', 2750.75, 3);
+
+
+---------------------------------------------------
+-- INNER JOIN
+-- Customers who placed orders
+---------------------------------------------------
+
+
+SELECT 
+    Customers.customer_id,
+    customer_name,
+    order_id,
+    order_date
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- LEFT JOIN
+-- All customers including those without orders
+---------------------------------------------------
+
+
+SELECT 
+    Customers.customer_id,
+    customer_name,
+    order_id
+FROM Customers
+LEFT JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- RIGHT JOIN
+-- All orders including unmatched customers
+---------------------------------------------------
+
+
+SELECT 
+    customer_name,
+    order_id,
+    order_date
+FROM Customers
+RIGHT JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- FULL OUTER JOIN using UNION
+---------------------------------------------------
+
+
+SELECT 
+    Customers.customer_id,
+    customer_name,
+    order_id
+FROM Customers
+LEFT JOIN Orders
+ON Customers.customer_id = Orders.customer_id
+
+
+UNION
+
+
+SELECT 
+    Customers.customer_id,
+    customer_name,
+    order_id
+FROM Customers
+RIGHT JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- Additional Query
+-- Display Complete Order Details
+---------------------------------------------------
+
+
+SELECT 
+    customer_name,
+    city,
+    order_id,
+    amount,
+    order_date
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- Orders Greater than 2000
+---------------------------------------------------
+
+
+SELECT 
+    customer_name,
+    amount
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id
+WHERE amount > 2000;
+
+
+---------------------------------------------------
+-- Sort Orders by Amount Descending
+---------------------------------------------------
+
+
+SELECT 
+    customer_name,
+    order_id,
+    amount
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id
+ORDER BY amount DESC;

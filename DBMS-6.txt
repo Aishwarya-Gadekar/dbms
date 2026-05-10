@@ -1,0 +1,280 @@
+﻿Assignment Number - 6
+
+
+AIM: Triggers and Cursors in an Employee Management System for Audit Logging and
+Efficient Data Processing Using PL/SQL.
+
+
+
+
+---------------------------------------------------
+-- Create Employees Table
+---------------------------------------------------
+
+
+CREATE TABLE Employees (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(100),
+    department VARCHAR(50),
+    salary DECIMAL(10,2)
+);
+
+
+---------------------------------------------------
+-- Create Employee_Audit Table
+---------------------------------------------------
+
+
+CREATE TABLE Employee_Audit (
+    audit_id INT GENERATED ALWAYS AS IDENTITY,
+    emp_id INT,
+    operation VARCHAR(10),
+    old_salary DECIMAL(10,2),
+    new_salary DECIMAL(10,2),
+    action_date DATE
+);
+
+
+---------------------------------------------------
+-- Insert Sample Data
+---------------------------------------------------
+
+
+INSERT INTO Employees VALUES
+(1, 'Rahul Patil', 'IT', 50000);
+
+
+INSERT INTO Employees VALUES
+(2, 'Neha Sharma', 'HR', 45000);
+
+
+INSERT INTO Employees VALUES
+(3, 'Amit Verma', 'IT', 60000);
+
+
+INSERT INTO Employees VALUES
+(4, 'Sneha Kulkarni', 'Finance', 55000);
+
+
+---------------------------------------------------
+-- Display Employee Table
+---------------------------------------------------
+
+
+SELECT * FROM Employees;
+
+
+---------------------------------------------------
+-- Create Trigger for Audit Logging
+---------------------------------------------------
+
+
+CREATE OR REPLACE TRIGGER emp_audit_trigger
+
+
+AFTER INSERT OR UPDATE OR DELETE
+ON Employees
+
+
+FOR EACH ROW
+
+
+BEGIN
+
+
+    IF INSERTING THEN
+
+
+        INSERT INTO Employee_Audit
+        (
+            emp_id,
+            operation,
+            old_salary,
+            new_salary,
+            action_date
+        )
+
+
+        VALUES
+        (
+            :NEW.emp_id,
+            'INSERT',
+            NULL,
+            :NEW.salary,
+            SYSDATE
+        );
+
+
+    ELSIF UPDATING THEN
+
+
+        INSERT INTO Employee_Audit
+        (
+            emp_id,
+            operation,
+            old_salary,
+            new_salary,
+            action_date
+        )
+
+
+        VALUES
+        (
+            :NEW.emp_id,
+            'UPDATE',
+            :OLD.salary,
+            :NEW.salary,
+            SYSDATE
+        );
+
+
+    ELSIF DELETING THEN
+
+
+        INSERT INTO Employee_Audit
+        (
+            emp_id,
+            operation,
+            old_salary,
+            new_salary,
+            action_date
+        )
+
+
+        VALUES
+        (
+            :OLD.emp_id,
+            'DELETE',
+            :OLD.salary,
+            NULL,
+            SYSDATE
+        );
+
+
+    END IF;
+
+
+END;
+/
+
+
+---------------------------------------------------
+-- Test INSERT Trigger
+---------------------------------------------------
+
+
+INSERT INTO Employees VALUES
+(5, 'Aishwarya Gadekar', 'IT', 65000);
+
+
+---------------------------------------------------
+-- Test UPDATE Trigger
+---------------------------------------------------
+
+
+UPDATE Employees
+SET salary = 70000
+WHERE emp_id = 1;
+
+
+---------------------------------------------------
+-- Test DELETE Trigger
+---------------------------------------------------
+
+
+DELETE FROM Employees
+WHERE emp_id = 2;
+
+
+---------------------------------------------------
+-- Display Audit Table
+---------------------------------------------------
+
+
+SELECT * FROM Employee_Audit;
+
+
+---------------------------------------------------
+-- Cursor for Salary Increment
+---------------------------------------------------
+
+
+DECLARE
+
+
+    CURSOR emp_cursor IS
+
+
+    SELECT emp_id, salary
+    FROM Employees
+    WHERE department = 'IT';
+
+
+    v_emp_id Employees.emp_id%TYPE;
+    v_salary Employees.salary%TYPE;
+
+
+BEGIN
+
+
+    OPEN emp_cursor;
+
+
+    LOOP
+
+
+        FETCH emp_cursor
+        INTO v_emp_id, v_salary;
+
+
+        EXIT WHEN emp_cursor%NOTFOUND;
+
+
+        UPDATE Employees
+
+
+        SET salary = v_salary * 1.10
+
+
+        WHERE emp_id = v_emp_id;
+
+
+    END LOOP;
+
+
+    CLOSE emp_cursor;
+
+
+    COMMIT;
+
+
+END;
+/
+
+
+---------------------------------------------------
+-- Display Updated Employees Table
+---------------------------------------------------
+
+
+SELECT * FROM Employees;
+
+
+---------------------------------------------------
+-- Display IT Department Employees
+---------------------------------------------------
+
+
+SELECT *
+FROM Employees
+WHERE department = 'IT';
+
+
+---------------------------------------------------
+-- Sort Employees by Salary Descending
+---------------------------------------------------
+
+
+SELECT *
+FROM Employees
+ORDER BY salary DESC;

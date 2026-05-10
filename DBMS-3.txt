@@ -1,0 +1,237 @@
+﻿Assignment Number 3
+
+
+AIM: Advanced SQL Querying in a Student Course Management System Using Filters,
+Sorting, Aggregation, and Nested Subqueries
+
+
+
+
+-- Create Database
+CREATE DATABASE StudentManagementDB;
+
+
+-- Use Database
+USE StudentManagementDB;
+
+
+---------------------------------------------------
+-- Create Student Table
+---------------------------------------------------
+
+
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Age INT,
+    Email VARCHAR(50),
+    Address VARCHAR(100)
+);
+
+
+---------------------------------------------------
+-- Create Instructor Table
+---------------------------------------------------
+
+
+CREATE TABLE Instructor (
+    InstructorID INT PRIMARY KEY,
+    InstructorName VARCHAR(50),
+    Department VARCHAR(50)
+);
+
+
+---------------------------------------------------
+-- Create Course Table
+---------------------------------------------------
+
+
+CREATE TABLE Course (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(50),
+    Credits INT,
+    InstructorID INT,
+    
+    FOREIGN KEY (InstructorID)
+    REFERENCES Instructor(InstructorID)
+);
+
+
+---------------------------------------------------
+-- Create Enrollment Table
+---------------------------------------------------
+
+
+CREATE TABLE Enrollment (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT,
+    CourseID INT,
+    
+    FOREIGN KEY (StudentID)
+    REFERENCES Student(StudentID),
+    
+    FOREIGN KEY (CourseID)
+    REFERENCES Course(CourseID)
+);
+
+
+---------------------------------------------------
+-- Insert Data into Student
+---------------------------------------------------
+
+
+INSERT INTO Student VALUES
+(1, 'Aishwarya', 20, 'aish@gmail.com', 'Pune'),
+(2, 'Rahul', 22, 'rahul@gmail.com', 'Mumbai'),
+(3, 'Sneha', 19, 'sneha@gmail.com', 'Nashik'),
+(4, 'Aman', 21, 'aman@gmail.com', 'Nagpur');
+
+
+---------------------------------------------------
+-- Insert Data into Instructor
+---------------------------------------------------
+
+
+INSERT INTO Instructor VALUES
+(101, 'Patil Sir', 'Computer'),
+(102, 'Sharma Sir', 'IT');
+
+
+---------------------------------------------------
+-- Insert Data into Course
+---------------------------------------------------
+
+
+INSERT INTO Course VALUES
+(201, 'DBMS', 4, 101),
+(202, 'Python', 3, 102),
+(203, 'Java', 4, 101);
+
+
+---------------------------------------------------
+-- Insert Data into Enrollment
+---------------------------------------------------
+
+
+INSERT INTO Enrollment VALUES
+(1, 1, 201),
+(2, 2, 202),
+(3, 3, 201),
+(4, 4, 203),
+(5, 1, 202);
+
+
+---------------------------------------------------
+-- WHERE Clause
+-- Find students above age 20
+---------------------------------------------------
+
+
+SELECT * FROM Student
+WHERE Age > 20;
+
+
+---------------------------------------------------
+-- Filter by Instructor
+---------------------------------------------------
+
+
+SELECT CourseName
+FROM Course
+WHERE InstructorID = 101;
+
+
+---------------------------------------------------
+-- ORDER BY Clause
+-- Students alphabetically
+---------------------------------------------------
+
+
+SELECT * FROM Student
+ORDER BY Name ASC;
+
+
+---------------------------------------------------
+-- Courses by Credits Descending
+---------------------------------------------------
+
+
+SELECT * FROM Course
+ORDER BY Credits DESC;
+
+
+---------------------------------------------------
+-- GROUP BY Clause
+-- Student count per course
+---------------------------------------------------
+
+
+SELECT CourseID, COUNT(StudentID) AS TotalStudents
+FROM Enrollment
+GROUP BY CourseID;
+
+
+---------------------------------------------------
+-- Average Age of Students
+---------------------------------------------------
+
+
+SELECT AVG(Age) AS AverageAge
+FROM Student;
+
+
+---------------------------------------------------
+-- HAVING Clause
+-- Courses with more than 1 student
+---------------------------------------------------
+
+
+SELECT CourseID, COUNT(StudentID) AS TotalStudents
+FROM Enrollment
+GROUP BY CourseID
+HAVING COUNT(StudentID) > 1;
+
+
+---------------------------------------------------
+-- Nested Subquery
+-- Students enrolled in DBMS Course
+---------------------------------------------------
+
+
+SELECT Name
+FROM Student
+WHERE StudentID IN (
+    SELECT StudentID
+    FROM Enrollment
+    WHERE CourseID = (
+        SELECT CourseID
+        FROM Course
+        WHERE CourseName = 'DBMS'
+    )
+);
+
+
+---------------------------------------------------
+-- INNER JOIN Example
+---------------------------------------------------
+
+
+SELECT Student.Name, Course.CourseName
+FROM Student
+INNER JOIN Enrollment
+ON Student.StudentID = Enrollment.StudentID
+INNER JOIN Course
+ON Enrollment.CourseID = Course.CourseID;
+
+
+---------------------------------------------------
+-- LEFT JOIN Example
+---------------------------------------------------
+
+
+SELECT Student.Name, Course.CourseName
+FROM Student
+LEFT JOIN Enrollment
+ON Student.StudentID = Enrollment.StudentID
+LEFT JOIN Course
+ON Enrollment.CourseID = Course.CourseID;

@@ -1,0 +1,2091 @@
+﻿Assignment Number 1
+AIM: Introduction to Database Creation Using MySQL/PostgreSQL
+
+
+
+
+
+
+-- Create Database
+CREATE DATABASE CollegeDB;
+
+
+-- Use Database
+USE CollegeDB;
+
+
+-- Create Student Table
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Email VARCHAR(50),
+    Age INT,
+    Address VARCHAR(100)
+);
+
+
+-- Create Instructor Table
+CREATE TABLE Instructor (
+    InstructorID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Email VARCHAR(50),
+    Department VARCHAR(50)
+);
+
+
+-- Create Course Table
+CREATE TABLE Course (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(50),
+    Credits INT,
+    InstructorID INT,
+    FOREIGN KEY (InstructorID)
+    REFERENCES Instructor(InstructorID)
+);
+
+
+-- Create Enrollment Table
+CREATE TABLE Enrollment (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT,
+    CourseID INT,
+    EnrollmentDate DATE,
+    FOREIGN KEY (StudentID)
+    REFERENCES Student(StudentID),
+    FOREIGN KEY (CourseID)
+    REFERENCES Course(CourseID)
+);
+
+
+-- Insert Data into Student Table
+INSERT INTO Student VALUES
+(1, 'Aishwarya', 'aish@gmail.com', 20, 'Pune'),
+(2, 'Rahul', 'rahul@gmail.com', 21, 'Mumbai'),
+(3, 'Sneha', 'sneha@gmail.com', 19, 'Nashik');
+
+
+-- Insert Data into Instructor Table
+INSERT INTO Instructor VALUES
+(101, 'Patil Sir', 'patil@gmail.com', 'Computer'),
+(102, 'Sharma Sir', 'sharma@gmail.com', 'IT');
+
+
+-- Insert Data into Course Table
+INSERT INTO Course VALUES
+(201, 'DBMS', 4, 101),
+(202, 'Python', 3, 102);
+
+
+-- Insert Data into Enrollment Table
+INSERT INTO Enrollment VALUES
+(1, 1, 201, '2026-05-10'),
+(2, 2, 202, '2026-05-10'),
+(3, 3, 201, '2026-05-10');
+
+
+-- Display Tables
+SELECT * FROM Student;
+SELECT * FROM Instructor;
+SELECT * FROM Course;
+SELECT * FROM Enrollment;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Assignment Number - 2
+
+
+AIM: Views and Indexing – Optimizing a Student Course Management System for Faster
+Query Performance.
+
+
+
+
+-- Create Database
+CREATE DATABASE StudentCourseDB;
+
+
+-- Use Database
+USE StudentCourseDB;
+
+
+---------------------------------------------------
+-- Create Student Table
+---------------------------------------------------
+
+
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Email VARCHAR(50),
+    Age INT,
+    Address VARCHAR(100)
+);
+
+
+---------------------------------------------------
+-- Create Course Table
+---------------------------------------------------
+
+
+CREATE TABLE Course (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(50),
+    Credits INT
+);
+
+
+---------------------------------------------------
+-- Create Enrollment Table
+---------------------------------------------------
+
+
+CREATE TABLE Enrollment (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT,
+    CourseID INT,
+    EnrollmentDate DATE,
+    
+    FOREIGN KEY (StudentID)
+    REFERENCES Student(StudentID),
+    
+    FOREIGN KEY (CourseID)
+    REFERENCES Course(CourseID)
+);
+
+
+---------------------------------------------------
+-- Insert Data into Student
+---------------------------------------------------
+
+
+INSERT INTO Student VALUES
+(1, 'Aishwarya', 'aish@gmail.com', 20, 'Pune'),
+(2, 'Rahul', 'rahul@gmail.com', 21, 'Mumbai'),
+(3, 'Sneha', 'sneha@gmail.com', 19, 'Nashik');
+
+
+---------------------------------------------------
+-- Insert Data into Course
+---------------------------------------------------
+
+
+INSERT INTO Course VALUES
+(101, 'DBMS', 4),
+(102, 'Python', 3),
+(103, 'Java', 4);
+
+
+---------------------------------------------------
+-- Insert Data into Enrollment
+---------------------------------------------------
+
+
+INSERT INTO Enrollment VALUES
+(1, 1, 101, '2026-05-10'),
+(2, 1, 102, '2026-05-10'),
+(3, 2, 101, '2026-05-10'),
+(4, 3, 103, '2026-05-10');
+
+
+---------------------------------------------------
+-- Create View
+---------------------------------------------------
+
+
+CREATE VIEW StudentCourseView AS
+SELECT 
+    Student.StudentID,
+    Student.Name,
+    Course.CourseName,
+    Enrollment.EnrollmentDate
+FROM Student
+JOIN Enrollment
+ON Student.StudentID = Enrollment.StudentID
+JOIN Course
+ON Course.CourseID = Enrollment.CourseID;
+
+
+---------------------------------------------------
+-- Display View
+---------------------------------------------------
+
+
+SELECT * FROM StudentCourseView;
+
+
+---------------------------------------------------
+-- Update Record Using View
+---------------------------------------------------
+
+
+UPDATE StudentCourseView
+SET Name = 'Aishwarya Gadekar'
+WHERE StudentID = 1;
+
+
+---------------------------------------------------
+-- Check Updated View
+---------------------------------------------------
+
+
+SELECT * FROM StudentCourseView;
+
+
+---------------------------------------------------
+-- Delete Record Using View
+---------------------------------------------------
+
+
+DELETE FROM StudentCourseView
+WHERE StudentID = 3;
+
+
+---------------------------------------------------
+-- Check View After Delete
+---------------------------------------------------
+
+
+SELECT * FROM StudentCourseView;
+
+
+---------------------------------------------------
+-- Create Indexes
+---------------------------------------------------
+
+
+CREATE INDEX idx_student_name
+ON Student(Name);
+
+
+CREATE INDEX idx_course_name
+ON Course(CourseName);
+
+
+---------------------------------------------------
+-- Query 1:
+-- Get all courses of a student
+---------------------------------------------------
+
+
+SELECT Student.Name, Course.CourseName
+FROM Student
+JOIN Enrollment
+ON Student.StudentID = Enrollment.StudentID
+JOIN Course
+ON Course.CourseID = Enrollment.CourseID
+WHERE Student.Name = 'Aishwarya Gadekar';
+
+
+---------------------------------------------------
+-- Query 2:
+-- Get courses with more than 1 student
+---------------------------------------------------
+
+
+SELECT Course.CourseName, COUNT(*) AS TotalStudents
+FROM Enrollment
+JOIN Course
+ON Enrollment.CourseID = Course.CourseID
+GROUP BY Course.CourseName
+HAVING COUNT(*) > 1;
+
+
+---------------------------------------------------
+-- Show Indexes
+---------------------------------------------------
+
+
+SHOW INDEX FROM Student;
+SHOW INDEX FROM Course;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Assignment Number 3
+
+
+AIM: Advanced SQL Querying in a Student Course Management System Using Filters,
+Sorting, Aggregation, and Nested Subqueries
+
+
+
+
+-- Create Database
+CREATE DATABASE StudentManagementDB;
+
+
+-- Use Database
+USE StudentManagementDB;
+
+
+---------------------------------------------------
+-- Create Student Table
+---------------------------------------------------
+
+
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Age INT,
+    Email VARCHAR(50),
+    Address VARCHAR(100)
+);
+
+
+---------------------------------------------------
+-- Create Instructor Table
+---------------------------------------------------
+
+
+CREATE TABLE Instructor (
+    InstructorID INT PRIMARY KEY,
+    InstructorName VARCHAR(50),
+    Department VARCHAR(50)
+);
+
+
+---------------------------------------------------
+-- Create Course Table
+---------------------------------------------------
+
+
+CREATE TABLE Course (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(50),
+    Credits INT,
+    InstructorID INT,
+    
+    FOREIGN KEY (InstructorID)
+    REFERENCES Instructor(InstructorID)
+);
+
+
+---------------------------------------------------
+-- Create Enrollment Table
+---------------------------------------------------
+
+
+CREATE TABLE Enrollment (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT,
+    CourseID INT,
+    
+    FOREIGN KEY (StudentID)
+    REFERENCES Student(StudentID),
+    
+    FOREIGN KEY (CourseID)
+    REFERENCES Course(CourseID)
+);
+
+
+---------------------------------------------------
+-- Insert Data into Student
+---------------------------------------------------
+
+
+INSERT INTO Student VALUES
+(1, 'Aishwarya', 20, 'aish@gmail.com', 'Pune'),
+(2, 'Rahul', 22, 'rahul@gmail.com', 'Mumbai'),
+(3, 'Sneha', 19, 'sneha@gmail.com', 'Nashik'),
+(4, 'Aman', 21, 'aman@gmail.com', 'Nagpur');
+
+
+---------------------------------------------------
+-- Insert Data into Instructor
+---------------------------------------------------
+
+
+INSERT INTO Instructor VALUES
+(101, 'Patil Sir', 'Computer'),
+(102, 'Sharma Sir', 'IT');
+
+
+---------------------------------------------------
+-- Insert Data into Course
+---------------------------------------------------
+
+
+INSERT INTO Course VALUES
+(201, 'DBMS', 4, 101),
+(202, 'Python', 3, 102),
+(203, 'Java', 4, 101);
+
+
+---------------------------------------------------
+-- Insert Data into Enrollment
+---------------------------------------------------
+
+
+INSERT INTO Enrollment VALUES
+(1, 1, 201),
+(2, 2, 202),
+(3, 3, 201),
+(4, 4, 203),
+(5, 1, 202);
+
+
+---------------------------------------------------
+-- WHERE Clause
+-- Find students above age 20
+---------------------------------------------------
+
+
+SELECT * FROM Student
+WHERE Age > 20;
+
+
+---------------------------------------------------
+-- Filter by Instructor
+---------------------------------------------------
+
+
+SELECT CourseName
+FROM Course
+WHERE InstructorID = 101;
+
+
+---------------------------------------------------
+-- ORDER BY Clause
+-- Students alphabetically
+---------------------------------------------------
+
+
+SELECT * FROM Student
+ORDER BY Name ASC;
+
+
+---------------------------------------------------
+-- Courses by Credits Descending
+---------------------------------------------------
+
+
+SELECT * FROM Course
+ORDER BY Credits DESC;
+
+
+---------------------------------------------------
+-- GROUP BY Clause
+-- Student count per course
+---------------------------------------------------
+
+
+SELECT CourseID, COUNT(StudentID) AS TotalStudents
+FROM Enrollment
+GROUP BY CourseID;
+
+
+---------------------------------------------------
+-- Average Age of Students
+---------------------------------------------------
+
+
+SELECT AVG(Age) AS AverageAge
+FROM Student;
+
+
+---------------------------------------------------
+-- HAVING Clause
+-- Courses with more than 1 student
+---------------------------------------------------
+
+
+SELECT CourseID, COUNT(StudentID) AS TotalStudents
+FROM Enrollment
+GROUP BY CourseID
+HAVING COUNT(StudentID) > 1;
+
+
+---------------------------------------------------
+-- Nested Subquery
+-- Students enrolled in DBMS Course
+---------------------------------------------------
+
+
+SELECT Name
+FROM Student
+WHERE StudentID IN (
+    SELECT StudentID
+    FROM Enrollment
+    WHERE CourseID = (
+        SELECT CourseID
+        FROM Course
+        WHERE CourseName = 'DBMS'
+    )
+);
+
+
+---------------------------------------------------
+-- INNER JOIN Example
+---------------------------------------------------
+
+
+SELECT Student.Name, Course.CourseName
+FROM Student
+INNER JOIN Enrollment
+ON Student.StudentID = Enrollment.StudentID
+INNER JOIN Course
+ON Enrollment.CourseID = Course.CourseID;
+
+
+---------------------------------------------------
+-- LEFT JOIN Example
+---------------------------------------------------
+
+
+SELECT Student.Name, Course.CourseName
+FROM Student
+LEFT JOIN Enrollment
+ON Student.StudentID = Enrollment.StudentID
+LEFT JOIN Course
+ON Enrollment.CourseID = Course.CourseID;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Assignment Number - 4
+
+
+AIM : Multi-Table Joins in a Customer Order Management System Using SQL INNER, LEFT,
+RIGHT, and FULL OUTER JOINS .
+
+
+-- Create Database
+CREATE DATABASE CustomerOrderDB;
+
+
+-- Use Database
+USE CustomerOrderDB;
+
+
+---------------------------------------------------
+-- Create Customers Table
+---------------------------------------------------
+
+
+CREATE TABLE Customers (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    email VARCHAR(100),
+    city VARCHAR(50)
+);
+
+
+---------------------------------------------------
+-- Create Orders Table
+---------------------------------------------------
+
+
+CREATE TABLE Orders (
+    order_id INT PRIMARY KEY,
+    order_date DATE,
+    amount DECIMAL(10,2),
+    customer_id INT
+);
+
+
+---------------------------------------------------
+-- Insert Data into Customers
+---------------------------------------------------
+
+
+INSERT INTO Customers VALUES
+(1, 'Amit Sharma', 'amit@gmail.com', 'Pune'),
+(2, 'Neha Patil', 'neha@gmail.com', 'Mumbai'),
+(3, 'Rahul Mehta', 'rahul@gmail.com', 'Delhi'),
+(4, 'Sneha Kulkarni', 'sneha@gmail.com', 'Pune'),
+(5, 'Karan Desai', 'karan@gmail.com', 'Ahmedabad');
+
+
+---------------------------------------------------
+-- Insert Data into Orders
+---------------------------------------------------
+
+
+INSERT INTO Orders VALUES
+(101, '2024-01-10', 2500.00, 1),
+(102, '2024-01-12', 1800.50, 2),
+(103, '2024-01-15', 3200.00, 1),
+(104, '2024-01-18', 1500.00, 6),
+(105, '2024-01-20', 2750.75, 3);
+
+
+---------------------------------------------------
+-- INNER JOIN
+-- Customers who placed orders
+---------------------------------------------------
+
+
+SELECT 
+    Customers.customer_id,
+    customer_name,
+    order_id,
+    order_date
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- LEFT JOIN
+-- All customers including those without orders
+---------------------------------------------------
+
+
+SELECT 
+    Customers.customer_id,
+    customer_name,
+    order_id
+FROM Customers
+LEFT JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- RIGHT JOIN
+-- All orders including unmatched customers
+---------------------------------------------------
+
+
+SELECT 
+    customer_name,
+    order_id,
+    order_date
+FROM Customers
+RIGHT JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- FULL OUTER JOIN using UNION
+---------------------------------------------------
+
+
+SELECT 
+    Customers.customer_id,
+    customer_name,
+    order_id
+FROM Customers
+LEFT JOIN Orders
+ON Customers.customer_id = Orders.customer_id
+
+
+UNION
+
+
+SELECT 
+    Customers.customer_id,
+    customer_name,
+    order_id
+FROM Customers
+RIGHT JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- Additional Query
+-- Display Complete Order Details
+---------------------------------------------------
+
+
+SELECT 
+    customer_name,
+    city,
+    order_id,
+    amount,
+    order_date
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id;
+
+
+---------------------------------------------------
+-- Orders Greater than 2000
+---------------------------------------------------
+
+
+SELECT 
+    customer_name,
+    amount
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id
+WHERE amount > 2000;
+
+
+---------------------------------------------------
+-- Sort Orders by Amount Descending
+---------------------------------------------------
+
+
+SELECT 
+    customer_name,
+    order_id,
+    amount
+FROM Customers
+INNER JOIN Orders
+ON Customers.customer_id = Orders.customer_id
+ORDER BY amount DESC;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Assignment Number - 5
+
+
+AIM: PL/SQL Procedures and Functions in a Sales Management System for Efficient Data
+Handling .
+
+
+
+
+---------------------------------------------------
+-- Create Database
+---------------------------------------------------
+
+
+CREATE DATABASE SalesManagementDB;
+
+
+---------------------------------------------------
+-- Use Database
+---------------------------------------------------
+
+
+USE SalesManagementDB;
+
+
+---------------------------------------------------
+-- Create Sales Table
+---------------------------------------------------
+
+
+CREATE TABLE Sales (
+    sale_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    quantity INT,
+    price DECIMAL(10,2),
+    sale_date DATE
+);
+
+
+---------------------------------------------------
+-- Create Stored Procedure
+-- Procedure to Insert Sales Data
+---------------------------------------------------
+
+
+DELIMITER //
+
+
+CREATE PROCEDURE add_sale (
+    IN p_sale_id INT,
+    IN p_product_name VARCHAR(100),
+    IN p_quantity INT,
+    IN p_price DECIMAL(10,2),
+    IN p_sale_date DATE
+)
+
+
+BEGIN
+
+
+    INSERT INTO Sales
+    VALUES (
+        p_sale_id,
+        p_product_name,
+        p_quantity,
+        p_price,
+        p_sale_date
+    );
+
+
+END //
+
+
+DELIMITER ;
+
+
+---------------------------------------------------
+-- Execute Stored Procedure
+---------------------------------------------------
+
+
+CALL add_sale(1, 'Laptop', 2, 55000, '2024-01-10');
+
+
+CALL add_sale(2, 'Mouse', 5, 500, '2024-01-12');
+
+
+CALL add_sale(3, 'Keyboard', 3, 1200, '2024-01-15');
+
+
+---------------------------------------------------
+-- Display Sales Table
+---------------------------------------------------
+
+
+SELECT * FROM Sales;
+
+
+---------------------------------------------------
+-- Create Function
+-- Function to Calculate Total Sales
+---------------------------------------------------
+
+
+DELIMITER //
+
+
+CREATE FUNCTION get_total_sales()
+RETURNS DECIMAL(10,2)
+
+
+DETERMINISTIC
+
+
+BEGIN
+
+
+    DECLARE total_sales DECIMAL(10,2);
+
+
+    SELECT SUM(quantity * price)
+    INTO total_sales
+    FROM Sales;
+
+
+    RETURN total_sales;
+
+
+END //
+
+
+DELIMITER ;
+
+
+---------------------------------------------------
+-- Execute Function
+---------------------------------------------------
+
+
+SELECT get_total_sales() AS Total_Sales;
+
+
+---------------------------------------------------
+-- Additional Queries
+---------------------------------------------------
+
+
+-- Display Products with Quantity Greater than 2
+
+
+SELECT *
+FROM Sales
+WHERE quantity > 2;
+
+
+---------------------------------------------------
+
+
+-- Sort Sales by Price Descending
+
+
+SELECT *
+FROM Sales
+ORDER BY price DESC;
+
+
+---------------------------------------------------
+
+
+-- Calculate Total Quantity Sold
+
+
+SELECT SUM(quantity) AS Total_Quantity
+FROM Sales;
+Assignment Number - 6
+
+
+AIM: Triggers and Cursors in an Employee Management System for Audit Logging and
+Efficient Data Processing Using PL/SQL.
+
+
+
+
+---------------------------------------------------
+-- Create Employees Table
+---------------------------------------------------
+
+
+CREATE TABLE Employees (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(100),
+    department VARCHAR(50),
+    salary DECIMAL(10,2)
+);
+
+
+---------------------------------------------------
+-- Create Employee_Audit Table
+---------------------------------------------------
+
+
+CREATE TABLE Employee_Audit (
+    audit_id INT GENERATED ALWAYS AS IDENTITY,
+    emp_id INT,
+    operation VARCHAR(10),
+    old_salary DECIMAL(10,2),
+    new_salary DECIMAL(10,2),
+    action_date DATE
+);
+
+
+---------------------------------------------------
+-- Insert Sample Data
+---------------------------------------------------
+
+
+INSERT INTO Employees VALUES
+(1, 'Rahul Patil', 'IT', 50000);
+
+
+INSERT INTO Employees VALUES
+(2, 'Neha Sharma', 'HR', 45000);
+
+
+INSERT INTO Employees VALUES
+(3, 'Amit Verma', 'IT', 60000);
+
+
+INSERT INTO Employees VALUES
+(4, 'Sneha Kulkarni', 'Finance', 55000);
+
+
+---------------------------------------------------
+-- Display Employee Table
+---------------------------------------------------
+
+
+SELECT * FROM Employees;
+
+
+---------------------------------------------------
+-- Create Trigger for Audit Logging
+---------------------------------------------------
+
+
+CREATE OR REPLACE TRIGGER emp_audit_trigger
+
+
+AFTER INSERT OR UPDATE OR DELETE
+ON Employees
+
+
+FOR EACH ROW
+
+
+BEGIN
+
+
+    IF INSERTING THEN
+
+
+        INSERT INTO Employee_Audit
+        (
+            emp_id,
+            operation,
+            old_salary,
+            new_salary,
+            action_date
+        )
+
+
+        VALUES
+        (
+            :NEW.emp_id,
+            'INSERT',
+            NULL,
+            :NEW.salary,
+            SYSDATE
+        );
+
+
+    ELSIF UPDATING THEN
+
+
+        INSERT INTO Employee_Audit
+        (
+            emp_id,
+            operation,
+            old_salary,
+            new_salary,
+            action_date
+        )
+
+
+        VALUES
+        (
+            :NEW.emp_id,
+            'UPDATE',
+            :OLD.salary,
+            :NEW.salary,
+            SYSDATE
+        );
+
+
+    ELSIF DELETING THEN
+
+
+        INSERT INTO Employee_Audit
+        (
+            emp_id,
+            operation,
+            old_salary,
+            new_salary,
+            action_date
+        )
+
+
+        VALUES
+        (
+            :OLD.emp_id,
+            'DELETE',
+            :OLD.salary,
+            NULL,
+            SYSDATE
+        );
+
+
+    END IF;
+
+
+END;
+/
+
+
+---------------------------------------------------
+-- Test INSERT Trigger
+---------------------------------------------------
+
+
+INSERT INTO Employees VALUES
+(5, 'Aishwarya Gadekar', 'IT', 65000);
+
+
+---------------------------------------------------
+-- Test UPDATE Trigger
+---------------------------------------------------
+
+
+UPDATE Employees
+SET salary = 70000
+WHERE emp_id = 1;
+
+
+---------------------------------------------------
+-- Test DELETE Trigger
+---------------------------------------------------
+
+
+DELETE FROM Employees
+WHERE emp_id = 2;
+
+
+---------------------------------------------------
+-- Display Audit Table
+---------------------------------------------------
+
+
+SELECT * FROM Employee_Audit;
+
+
+---------------------------------------------------
+-- Cursor for Salary Increment
+---------------------------------------------------
+
+
+DECLARE
+
+
+    CURSOR emp_cursor IS
+
+
+    SELECT emp_id, salary
+    FROM Employees
+    WHERE department = 'IT';
+
+
+    v_emp_id Employees.emp_id%TYPE;
+    v_salary Employees.salary%TYPE;
+
+
+BEGIN
+
+
+    OPEN emp_cursor;
+
+
+    LOOP
+
+
+        FETCH emp_cursor
+        INTO v_emp_id, v_salary;
+
+
+        EXIT WHEN emp_cursor%NOTFOUND;
+
+
+        UPDATE Employees
+
+
+        SET salary = v_salary * 1.10
+
+
+        WHERE emp_id = v_emp_id;
+
+
+    END LOOP;
+
+
+    CLOSE emp_cursor;
+
+
+    COMMIT;
+
+
+END;
+/
+
+
+---------------------------------------------------
+-- Display Updated Employees Table
+---------------------------------------------------
+
+
+SELECT * FROM Employees;
+
+
+---------------------------------------------------
+-- Display IT Department Employees
+---------------------------------------------------
+
+
+SELECT *
+FROM Employees
+WHERE department = 'IT';
+
+
+---------------------------------------------------
+-- Sort Employees by Salary Descending
+---------------------------------------------------
+
+
+SELECT *
+FROM Employees
+ORDER BY salary DESC;
+Assignment Number - 7
+
+
+Title: NoSQL Database Introduction – Implementation of MongoDB CRUD Operations,
+Aggregation, and Indexing.
+
+
+
+
+// --------------------------------------------------
+// Create and Use Database
+// --------------------------------------------------
+
+
+use SalesDB
+
+
+// --------------------------------------------------
+// Create Collection
+// --------------------------------------------------
+
+
+db.createCollection("Users")
+
+
+// --------------------------------------------------
+// Insert Documents (CREATE)
+// --------------------------------------------------
+
+
+db.Users.insertMany([
+    
+    {
+        user_id: 1,
+        name: "Amit",
+        age: 25,
+        city: "Pune",
+        sales: 25000
+    },
+
+
+    {
+        user_id: 2,
+        name: "Neha",
+        age: 30,
+        city: "Mumbai",
+        sales: 32000
+    },
+
+
+    {
+        user_id: 3,
+        name: "Rahul",
+        age: 28,
+        city: "Delhi",
+        sales: 18000
+    },
+
+
+    {
+        user_id: 4,
+        name: "Sneha",
+        age: 35,
+        city: "Pune",
+        sales: 40000
+    },
+
+
+    {
+        user_id: 5,
+        name: "Karan",
+        age: 22,
+        city: "Ahmedabad",
+        sales: 15000
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// READ Operations
+// --------------------------------------------------
+
+
+// Display All Documents
+
+
+db.Users.find()
+
+
+// Find Users from Pune
+
+
+db.Users.find({ city: "Pune" })
+
+
+// Find Users with Sales Greater than 20000
+
+
+db.Users.find({ sales: { $gt: 20000 } })
+
+
+// --------------------------------------------------
+// UPDATE Operation
+// --------------------------------------------------
+
+
+db.Users.updateOne(
+
+
+    { user_id: 3 },
+
+
+    {
+        $set: {
+            sales: 20000
+        }
+    }
+
+
+)
+
+
+// --------------------------------------------------
+// DELETE Operation
+// --------------------------------------------------
+
+
+db.Users.deleteOne({ user_id: 5 })
+
+
+// --------------------------------------------------
+// Display Updated Collection
+// --------------------------------------------------
+
+
+db.Users.find()
+
+
+// --------------------------------------------------
+// Aggregation 1
+// Calculate Total Sales
+// --------------------------------------------------
+
+
+db.Users.aggregate([
+
+
+    {
+        $group: {
+            _id: null,
+            totalSales: {
+                $sum: "$sales"
+            }
+        }
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// Aggregation 2
+// Calculate Average Age
+// --------------------------------------------------
+
+
+db.Users.aggregate([
+
+
+    {
+        $group: {
+            _id: null,
+            averageAge: {
+                $avg: "$age"
+            }
+        }
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// Aggregation 3
+// City-wise Sales
+// --------------------------------------------------
+
+
+db.Users.aggregate([
+
+
+    {
+        $group: {
+            _id: "$city",
+            totalSales: {
+                $sum: "$sales"
+            }
+        }
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// Aggregation 4
+// Maximum Sales
+// --------------------------------------------------
+
+
+db.Users.aggregate([
+
+
+    {
+        $group: {
+            _id: null,
+            maxSales: {
+                $max: "$sales"
+            }
+        }
+    }
+
+
+])
+
+
+// --------------------------------------------------
+// Create Index
+// --------------------------------------------------
+
+
+db.Users.createIndex({ city: 1 })
+
+
+// --------------------------------------------------
+// Check Query Performance
+// --------------------------------------------------
+
+
+db.Users.find({ city: "Pune" })
+.explain("executionStats")
+
+
+// --------------------------------------------------
+// Display Indexes
+// --------------------------------------------------
+
+
+db.Users.getIndexes()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Assignment Number - 8
+Case Study
+
+
+Title: Social Media Data Processing Using NoSQL (MongoDB)
+
+
+// --------------------------------------------------
+// Create and Use Database
+// --------------------------------------------------
+
+
+use SocialMediaDB
+
+
+// --------------------------------------------------
+// Create Collection
+// --------------------------------------------------
+
+
+db.createCollection("Posts")
+
+
+// --------------------------------------------------
+// Insert Sample Data
+// --------------------------------------------------
+
+
+db.Posts.insertMany([
+
+
+{
+    post_id: 1,
+    user: "amit_tech",
+    content: "Learning MongoDB is fun! #MongoDB #NoSQL #Database",
+    
+    hashtags: [
+        "MongoDB",
+        "NoSQL",
+        "Database"
+    ],
+
+
+    likes: 120,
+    shares: 30,
+
+
+    post_date: ISODate("2024-02-01")
+},
+
+
+{
+    post_id: 2,
+    user: "neha_codes",
+    content: "AI is transforming the future #AI #MachineLearning",
+
+
+    hashtags: [
+        "AI",
+        "MachineLearning"
+    ],
+
+
+    likes: 250,
+    shares: 60,
+
+
+    post_date: ISODate("2024-02-02")
+},
+
+
+{
+    post_id: 3,
+    user: "rahul_dev",
+    content: "Big data analytics using NoSQL #BigData #NoSQL",
+
+
+    hashtags: [
+        "BigData",
+        "NoSQL"
+    ],
+
+
+    likes: 180,
+    shares: 45,
+
+
+    post_date: ISODate("2024-02-03")
+},
+
+
+{
+    post_id: 4,
+    user: "sneha_ai",
+    content: "Deep learning trends in 2024 #AI #DeepLearning",
+
+
+    hashtags: [
+        "AI",
+        "DeepLearning"
+    ],
+
+
+    likes: 300,
+    shares: 90,
+
+
+    post_date: ISODate("2024-02-04")
+}
+
+
+])
+
+
+// --------------------------------------------------
+// Display All Posts
+// --------------------------------------------------
+
+
+db.Posts.find().pretty()
+
+
+// --------------------------------------------------
+// Query 1
+// Find Posts with More Than 200 Likes
+// --------------------------------------------------
+
+
+db.Posts.find({
+    likes: { $gt: 200 }
+})
+
+
+// --------------------------------------------------
+// Query 2
+// Find Posts Containing AI Hashtag
+// --------------------------------------------------
+
+
+db.Posts.find({
+    hashtags: "AI"
+})
+
+
+// --------------------------------------------------
+// Query 3
+// Top Trending Hashtags
+// --------------------------------------------------
+
+
+db.Posts.aggregate([
+
+
+{
+    $unwind: "$hashtags"
+},
+
+
+{
+    $group: {
+        _id: "$hashtags",
+        count: { $sum: 1 }
+    }
+},
+
+
+{
+    $sort: {
+        count: -1
+    }
+},
+
+
+{
+    $limit: 5
+}
+
+
+])
+
+
+// --------------------------------------------------
+// Query 4
+// User Engagement Analysis
+// --------------------------------------------------
+
+
+db.Posts.aggregate([
+
+
+{
+    $project: {
+
+
+        user: 1,
+
+
+        total_engagement: {
+            $add: [
+                "$likes",
+                "$shares"
+            ]
+        }
+    }
+}
+
+
+])
+
+
+// --------------------------------------------------
+// Query 5
+// Average Likes of Posts
+// --------------------------------------------------
+
+
+db.Posts.aggregate([
+
+
+{
+    $group: {
+        _id: null,
+
+
+        averageLikes: {
+            $avg: "$likes"
+        }
+    }
+}
+
+
+])
+
+
+// --------------------------------------------------
+// Query 6
+// Sort Posts by Likes Descending
+// --------------------------------------------------
+
+
+db.Posts.find()
+.sort({ likes: -1 })
+
+
+// --------------------------------------------------
+// Create Index on Hashtags
+// --------------------------------------------------
+
+
+db.Posts.createIndex({
+    hashtags: 1
+})
+
+
+// --------------------------------------------------
+// Create Index on User
+// --------------------------------------------------
+
+
+db.Posts.createIndex({
+    user: 1
+})
+
+
+// --------------------------------------------------
+// Analyze Query Performance
+// --------------------------------------------------
+
+
+db.Posts.find({
+    hashtags: "AI"
+})
+.explain("executionStats")
+
+
+// --------------------------------------------------
+// Display Indexes
+// --------------------------------------------------
+
+
+db.Posts.getIndexes()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Assignment Number - 9
+
+
+Title: MySQL Database Backup and Recovery
+
+
+
+
+---------------------------------------------------
+-- Step 1 : Create Database
+---------------------------------------------------
+
+
+CREATE DATABASE CompanyDB;
+
+
+---------------------------------------------------
+-- Step 2 : Use Database
+---------------------------------------------------
+
+
+USE CompanyDB;
+
+
+---------------------------------------------------
+-- Step 3 : Create Employees Table
+---------------------------------------------------
+
+
+CREATE TABLE Employees (
+
+
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(100),
+    department VARCHAR(50),
+    salary DECIMAL(10,2)
+
+
+);
+
+
+---------------------------------------------------
+-- Step 4 : Insert Sample Data
+---------------------------------------------------
+
+
+INSERT INTO Employees VALUES
+(1, 'Amit Sharma', 'IT', 50000);
+
+
+INSERT INTO Employees VALUES
+(2, 'Neha Patil', 'HR', 45000);
+
+
+INSERT INTO Employees VALUES
+(3, 'Rahul Mehta', 'Finance', 55000);
+
+
+INSERT INTO Employees VALUES
+(4, 'Sneha Kulkarni', 'IT', 60000);
+
+
+---------------------------------------------------
+-- Step 5 : Verify Data
+---------------------------------------------------
+
+
+SELECT * FROM Employees;
+
+
+---------------------------------------------------
+-- Step 6 : Show Databases
+---------------------------------------------------
+
+
+SHOW DATABASES;
+
+
+---------------------------------------------------
+-- Step 7 : Simulate Data Loss
+-- Drop Database
+---------------------------------------------------
+
+
+DROP DATABASE CompanyDB;
+
+
+---------------------------------------------------
+-- Step 8 : Verify Database Deletion
+---------------------------------------------------
+
+
+SHOW DATABASES;
+
+
+
+
+
+Backup Command (Run in Command Prompt / Terminal)
+mysqldump -u root -p CompanyDB > CompanyDB_backup.sql
+
+
+
+
+Restore Command (Run in Command Prompt / Terminal)
+mysql -u root -p CompanyDB < CompanyDB_backup.sql
+
+
+
+
+Verify Restored Database
+---------------------------------------------------
+-- Use Restored Database
+---------------------------------------------------
+
+
+USE CompanyDB;
+
+
+---------------------------------------------------
+-- Display Restored Data
+---------------------------------------------------
+
+
+SELECT * FROM Employees;
+
+
+---------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+You can perform this practical using:
+* MySQL Workbench
+* MySQL
+* Command Prompt
+* Terminal

@@ -1,0 +1,174 @@
+﻿Assignment Number - 5
+
+
+AIM: PL/SQL Procedures and Functions in a Sales Management System for Efficient Data
+Handling .
+
+
+
+
+---------------------------------------------------
+-- Create Database
+---------------------------------------------------
+
+
+CREATE DATABASE SalesManagementDB;
+
+
+---------------------------------------------------
+-- Use Database
+---------------------------------------------------
+
+
+USE SalesManagementDB;
+
+
+---------------------------------------------------
+-- Create Sales Table
+---------------------------------------------------
+
+
+CREATE TABLE Sales (
+    sale_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    quantity INT,
+    price DECIMAL(10,2),
+    sale_date DATE
+);
+
+
+---------------------------------------------------
+-- Create Stored Procedure
+-- Procedure to Insert Sales Data
+---------------------------------------------------
+
+
+DELIMITER //
+
+
+CREATE PROCEDURE add_sale (
+    IN p_sale_id INT,
+    IN p_product_name VARCHAR(100),
+    IN p_quantity INT,
+    IN p_price DECIMAL(10,2),
+    IN p_sale_date DATE
+)
+
+
+BEGIN
+
+
+    INSERT INTO Sales
+    VALUES (
+        p_sale_id,
+        p_product_name,
+        p_quantity,
+        p_price,
+        p_sale_date
+    );
+
+
+END //
+
+
+DELIMITER ;
+
+
+---------------------------------------------------
+-- Execute Stored Procedure
+---------------------------------------------------
+
+
+CALL add_sale(1, 'Laptop', 2, 55000, '2024-01-10');
+
+
+CALL add_sale(2, 'Mouse', 5, 500, '2024-01-12');
+
+
+CALL add_sale(3, 'Keyboard', 3, 1200, '2024-01-15');
+
+
+---------------------------------------------------
+-- Display Sales Table
+---------------------------------------------------
+
+
+SELECT * FROM Sales;
+
+
+---------------------------------------------------
+-- Create Function
+-- Function to Calculate Total Sales
+---------------------------------------------------
+
+
+DELIMITER //
+
+
+CREATE FUNCTION get_total_sales()
+RETURNS DECIMAL(10,2)
+
+
+DETERMINISTIC
+
+
+BEGIN
+
+
+    DECLARE total_sales DECIMAL(10,2);
+
+
+    SELECT SUM(quantity * price)
+    INTO total_sales
+    FROM Sales;
+
+
+    RETURN total_sales;
+
+
+END //
+
+
+DELIMITER ;
+
+
+---------------------------------------------------
+-- Execute Function
+---------------------------------------------------
+
+
+SELECT get_total_sales() AS Total_Sales;
+
+
+---------------------------------------------------
+-- Additional Queries
+---------------------------------------------------
+
+
+-- Display Products with Quantity Greater than 2
+
+
+SELECT *
+FROM Sales
+WHERE quantity > 2;
+
+
+---------------------------------------------------
+
+
+-- Sort Sales by Price Descending
+
+
+SELECT *
+FROM Sales
+ORDER BY price DESC;
+
+
+---------------------------------------------------
+
+
+-- Calculate Total Quantity Sold
+
+
+SELECT SUM(quantity) AS Total_Quantity
+FROM Sales;
